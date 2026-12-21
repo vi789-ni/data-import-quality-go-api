@@ -8,13 +8,45 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var ErrNotFound = errors.New("resource not found")
+var (
+	ErrNotFound = errors.New("resource not found")
+	ErrConflict = errors.New("resource already exists")
+)
 
+type Users struct{ db *pgxpool.Pool }
 type Jobs struct{ db *pgxpool.Pool }
 type Records struct{ db *pgxpool.Pool }
 
+func NewUsers(db *pgxpool.Pool) *Users       { return &Users{db} }
 func NewJobs(db *pgxpool.Pool) *Jobs       { return &Jobs{db} }
 func NewRecords(db *pgxpool.Pool) *Records { return &Records{db} }
+
+func (r *Users) Create(c context.Context, u *domain.User) error {
+	var exists bool
+	if err := r.db.QueryRow(c, `SELECT EXISTS(SELECT 1 FROM users WHERE email=$1)`, u.Email).Scan(&exists); err != nil {
+		return err
+	}
+	if exists {
+		return ErrConflict
+	}
+	return r.db.QueryRow(c, `INSERT INTO users(email,password_hash,role) VALUES($1,$2,$3) RETURNING id,created_at`, u.Email, u.PasswordHash, u.Role).Scan(&u.ID, &u.CreatedAt)
+}
+
+func (r *Users) GetByEmail(c context.Context, email string) (*domain.User, error) {
+	u := new(domain.User)
+	e := r.db.QueryRow(c, `SELECT id,email,password_hash,role,created_at FROM users WHERE email=$1`, email).Scan(&u.ID, &u.Email, &u.PasswordHash, &u.Role, &u.CreatedAt)
+	if errors.Is(e, pgx.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	return u, e
+}
+
+func (r *Users) Count(c context.Context) (int64, error) {
+	var n int64
+	e := r.db.QueryRow(c, `SELECT COUNT(*) FROM users`).Scan(&n)
+	return n, e
+}
+
 func (r *Jobs) Create(c context.Context, j *domain.ImportJob) error {
 	return r.db.QueryRow(c, `INSERT INTO import_jobs(file_name) VALUES($1) RETURNING id,status,total_records,valid_records,invalid_records,created_at,updated_at`, j.FileName).Scan(&j.ID, &j.Status, &j.TotalRecords, &j.ValidRecords, &j.InvalidRecords, &j.CreatedAt, &j.UpdatedAt)
 }

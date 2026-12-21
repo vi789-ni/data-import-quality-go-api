@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"data-import-quality/internal/auth"
 	"data-import-quality/internal/handler"
+	"data-import-quality/internal/middleware"
 	"data-import-quality/internal/repository"
 	"data-import-quality/internal/service"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -28,12 +30,19 @@ func main() {
 	if e = db.Ping(c); e != nil {
 		log.Fatalf("database connection: %v", e)
 	}
+	jwtSecret := os.Getenv("JWT_SECRET")
+	if jwtSecret == "" {
+		jwtSecret = "dev-secret-change-in-prod"
+	}
+	authSvc := auth.NewService(repository.NewUsers(db), jwtSecret, 24*time.Hour)
 	svc := service.New(repository.NewJobs(db), repository.NewRecords(db))
 	port := os.Getenv("APP_PORT")
 	if port == "" {
 		port = "8080"
 	}
-	srv := &http.Server{Addr: ":" + port, Handler: handler.New(svc).Routes(), ReadHeaderTimeout: 5 * time.Second}
+	apiKey := os.Getenv("API_KEY")
+	routes := middleware.Auth(apiKey, jwtSecret, handler.New(svc, authSvc).Routes())
+	srv := &http.Server{Addr: ":" + port, Handler: routes, ReadHeaderTimeout: 5 * time.Second}
 	log.Printf("API listening on :%s", port)
 	log.Fatal(srv.ListenAndServe())
 }

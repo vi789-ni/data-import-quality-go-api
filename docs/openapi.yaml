@@ -1,16 +1,53 @@
 openapi: 3.0.3
 info:
   title: Data Import & Quality API
-  version: 1.0.0
-  description: API для приёма данных и контроля качества записей.
+  version: 1.1.0
+  description: API для приёма данных и контроля качества записей с JWT (Bearer) и опциональным X-API-Key.
 servers:
   - url: http://localhost:8080
+security:
+  - BearerAuth: []
+  - ApiKeyAuth: []
 paths:
   /health:
     get:
       summary: Health check
+      security: []
       responses:
         '200': {description: Service is available}
+  /auth/register:
+    post:
+      summary: Регистрация пользователя (первый получает роль admin)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AuthRequest'}
+      responses:
+        '201':
+          description: Пользователь создан, возвращён JWT
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuthResponse'}
+        '400': {description: Ошибка валидации}
+        '409': {description: Email уже зарегистрирован}
+  /auth/login:
+    post:
+      summary: Вход и получение JWT Bearer токена
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AuthRequest'}
+      responses:
+        '200':
+          description: Успешный вход
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuthResponse'}
+        '401': {description: Неверные учётные данные}
   /api/import:
     post:
       summary: Массовый импорт и проверка качества
@@ -30,11 +67,13 @@ paths:
       responses:
         '201': {description: Импорт обработан}
         '400': {description: Ошибка входных данных}
+        '401': {description: Unauthorized}
   /api/import-jobs:
     get:
       summary: Список заданий
       responses:
         '200': {description: Список}
+        '401': {description: Unauthorized}
     post:
       summary: Создать задание
       requestBody:
@@ -48,6 +87,7 @@ paths:
                 file_name: {type: string}
       responses:
         '201': {description: Создано}
+        '401': {description: Unauthorized}
   /api/import-jobs/{id}:
     parameters:
       - in: path
@@ -58,6 +98,7 @@ paths:
       summary: Получить задание
       responses:
         '200': {description: Задание}
+        '401': {description: Unauthorized}
         '404': {description: Не найдено}
     put:
       summary: Изменить задание
@@ -74,10 +115,12 @@ paths:
       responses:
         '204': {description: Обновлено}
         '400': {description: Ошибка валидации}
+        '401': {description: Unauthorized}
     delete:
       summary: Удалить задание и связанные записи
       responses:
         '204': {description: Удалено}
+        '401': {description: Unauthorized}
   /api/import-jobs/{id}/records:
     parameters:
       - in: path
@@ -88,6 +131,7 @@ paths:
       summary: Записи задания
       responses:
         '200': {description: Список записей}
+        '401': {description: Unauthorized}
     post:
       summary: Добавить корректную запись
       requestBody:
@@ -98,6 +142,7 @@ paths:
       responses:
         '201': {description: Создано}
         '400': {description: Ошибка валидации}
+        '401': {description: Unauthorized}
   /api/records/{id}:
     parameters:
       - in: path
@@ -108,6 +153,7 @@ paths:
       summary: Получить запись
       responses:
         '200': {description: Запись}
+        '401': {description: Unauthorized}
         '404': {description: Не найдена}
     put:
       summary: Изменить запись
@@ -118,10 +164,12 @@ paths:
             schema: {$ref: '#/components/schemas/Record'}
       responses:
         '204': {description: Обновлено}
+        '401': {description: Unauthorized}
     delete:
       summary: Удалить запись
       responses:
         '204': {description: Удалено}
+        '401': {description: Unauthorized}
   /api/import-jobs/{id}/quality:
     get:
       summary: Сводка качества данных
@@ -132,8 +180,36 @@ paths:
           schema: {type: integer}
       responses:
         '200': {description: Статистика качества}
+        '401': {description: Unauthorized}
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
   schemas:
+    AuthRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: {type: string, format: email, example: "admin@example.com"}
+        password: {type: string, minLength: 6, example: "secret123"}
+    AuthResponse:
+      type: object
+      properties:
+        token: {type: string}
+        token_type: {type: string, example: "Bearer"}
+        expires_in: {type: integer, example: 86400}
+        user:
+          type: object
+          properties:
+            id: {type: integer}
+            email: {type: string}
+            role: {type: string}
     Record:
       type: object
       required: [external_id, customer_name, email, amount]

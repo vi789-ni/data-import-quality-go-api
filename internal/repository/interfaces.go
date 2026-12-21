@@ -5,6 +5,12 @@ import (
 	"data-import-quality/internal/domain"
 )
 
+type UserRepository interface {
+	Create(context.Context, *domain.User) error
+	GetByEmail(context.Context, string) (*domain.User, error)
+	Count(context.Context) (int64, error)
+}
+
 type JobRepository interface {
 	Create(context.Context, *domain.ImportJob) error
 	Get(context.Context, int64) (*domain.ImportJob, error)
@@ -13,6 +19,7 @@ type JobRepository interface {
 	Delete(context.Context, int64) error
 	Stats(context.Context, int64, int, int, int, string) error
 }
+
 type RecordRepository interface {
 	CreateMany(context.Context, []domain.DataRecord) error
 	Get(context.Context, int64) (*domain.DataRecord, error)

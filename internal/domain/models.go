@@ -2,6 +2,14 @@ package domain
 
 import "time"
 
+type User struct {
+	ID           int64     `json:"id"`
+	Email        string    `json:"email"`
+	PasswordHash string    `json:"-"`
+	Role         string    `json:"role"`
+	CreatedAt    time.Time `json:"created_at"`
+}
+
 type ImportJob struct {
 	ID             int64     `json:"id"`
 	FileName       string    `json:"file_name"`
@@ -12,6 +20,7 @@ type ImportJob struct {
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }
+
 type DataRecord struct {
 	ID               int64     `json:"id"`
 	ImportJobID      int64     `json:"import_job_id"`

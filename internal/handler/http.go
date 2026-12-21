@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"data-import-quality/internal/auth"
 	"data-import-quality/internal/domain"
 	"data-import-quality/internal/dto"
 	"data-import-quality/internal/repository"
@@ -27,9 +28,18 @@ type AppService interface {
 	DeleteRecord(context.Context, int64) error
 	Summary(context.Context, int64) (dto.QualitySummary, error)
 }
-type Handler struct{ s AppService }
+type Handler struct {
+	s    AppService
+	auth *auth.Service
+}
 
-func New(s AppService) *Handler { return &Handler{s} }
+func New(s AppService, authSvc ...*auth.Service) *Handler {
+	var a *auth.Service
+	if len(authSvc) > 0 {
+		a = authSvc[0]
+	}
+	return &Handler{s: s, auth: a}
+}
 
 type apiError struct {
 	Error string `json:"error"`
@@ -60,6 +70,8 @@ func pathID(r *http.Request) (int64, error) { return strconv.ParseInt(r.PathValu
 func (h *Handler) Routes() http.Handler {
 	m := http.NewServeMux()
 	m.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) { jsonOut(w, 200, map[string]string{"status": "ok"}) })
+	m.HandleFunc("POST /auth/register", h.register)
+	m.HandleFunc("POST /auth/login", h.login)
 	m.HandleFunc("POST /api/import-jobs", h.createJob)
 	m.HandleFunc("GET /api/import-jobs", h.listJobs)
 	m.HandleFunc("GET /api/import-jobs/{id}", h.getJob)
@@ -230,4 +242,54 @@ func (h *Handler) summary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	jsonOut(w, 200, v)
+}
+
+func (h *Handler) register(w http.ResponseWriter, r *http.Request) {
+	if h.auth == nil {
+		jsonOut(w, 501, apiError{"auth service not configured"})
+		return
+	}
+	var req dto.AuthRequest
+	if decode(w, r, &req) != nil {
+		jsonOut(w, 400, apiError{"invalid JSON body"})
+		return
+	}
+	res, err := h.auth.Register(r.Context(), req)
+	if err != nil {
+		switch {
+		case errors.Is(err, auth.ErrAuthValidation):
+			jsonOut(w, 400, apiError{err.Error()})
+		case errors.Is(err, repository.ErrConflict):
+			jsonOut(w, 409, apiError{"user with this email already exists"})
+		default:
+			errorOut(w, err)
+		}
+		return
+	}
+	jsonOut(w, 201, res)
+}
+
+func (h *Handler) login(w http.ResponseWriter, r *http.Request) {
+	if h.auth == nil {
+		jsonOut(w, 501, apiError{"auth service not configured"})
+		return
+	}
+	var req dto.AuthRequest
+	if decode(w, r, &req) != nil {
+		jsonOut(w, 400, apiError{"invalid JSON body"})
+		return
+	}
+	res, err := h.auth.Login(r.Context(), req)
+	if err != nil {
+		switch {
+		case errors.Is(err, auth.ErrAuthValidation):
+			jsonOut(w, 400, apiError{err.Error()})
+		case errors.Is(err, auth.ErrInvalidCredentials):
+			jsonOut(w, 401, apiError{"invalid credentials"})
+		default:
+			errorOut(w, err)
+		}
+		return
+	}
+	jsonOut(w, 200, res)
 }

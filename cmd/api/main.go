@@ -41,7 +41,11 @@ func main() {
 		port = "8080"
 	}
 	apiKey := os.Getenv("API_KEY")
+<<<<<<< HEAD
 	routes := middleware.Auth(apiKey, jwtSecret, handler.New(svc, authSvc).Routes())
+=======
+	routes := middleware.APIKey(apiKey, handler.New(svc).Routes())
+>>>>>>> origin/main
 	srv := &http.Server{Addr: ":" + port, Handler: routes, ReadHeaderTimeout: 5 * time.Second}
 	log.Printf("API listening on :%s", port)
 	log.Fatal(srv.ListenAndServe())

@@ -6,7 +6,10 @@ info:
 servers:
   - url: http://localhost:8080
 security:
+<<<<<<< HEAD
   - BearerAuth: []
+=======
+>>>>>>> origin/main
   - ApiKeyAuth: []
 paths:
   /health:
@@ -67,13 +70,21 @@ paths:
       responses:
         '201': {description: Импорт обработан}
         '400': {description: Ошибка входных данных}
+<<<<<<< HEAD
         '401': {description: Unauthorized}
+=======
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
+>>>>>>> origin/main
   /api/import-jobs:
     get:
       summary: Список заданий
       responses:
         '200': {description: Список}
+<<<<<<< HEAD
         '401': {description: Unauthorized}
+=======
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
+>>>>>>> origin/main
     post:
       summary: Создать задание
       requestBody:
@@ -87,7 +98,11 @@ paths:
                 file_name: {type: string}
       responses:
         '201': {description: Создано}
+<<<<<<< HEAD
         '401': {description: Unauthorized}
+=======
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
+>>>>>>> origin/main
   /api/import-jobs/{id}:
     parameters:
       - in: path
@@ -98,7 +113,11 @@ paths:
       summary: Получить задание
       responses:
         '200': {description: Задание}
+<<<<<<< HEAD
         '401': {description: Unauthorized}
+=======
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
+>>>>>>> origin/main
         '404': {description: Не найдено}
     put:
       summary: Изменить задание
@@ -115,12 +134,20 @@ paths:
       responses:
         '204': {description: Обновлено}
         '400': {description: Ошибка валидации}
+<<<<<<< HEAD
         '401': {description: Unauthorized}
+=======
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
+>>>>>>> origin/main
     delete:
       summary: Удалить задание и связанные записи
       responses:
         '204': {description: Удалено}
+<<<<<<< HEAD
         '401': {description: Unauthorized}
+=======
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
+>>>>>>> origin/main
   /api/import-jobs/{id}/records:
     parameters:
       - in: path
@@ -131,7 +158,11 @@ paths:
       summary: Записи задания
       responses:
         '200': {description: Список записей}
+<<<<<<< HEAD
         '401': {description: Unauthorized}
+=======
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
+>>>>>>> origin/main
     post:
       summary: Добавить корректную запись
       requestBody:
@@ -142,7 +173,11 @@ paths:
       responses:
         '201': {description: Создано}
         '400': {description: Ошибка валидации}
+<<<<<<< HEAD
         '401': {description: Unauthorized}
+=======
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
+>>>>>>> origin/main
   /api/records/{id}:
     parameters:
       - in: path
@@ -153,7 +188,11 @@ paths:
       summary: Получить запись
       responses:
         '200': {description: Запись}
+<<<<<<< HEAD
         '401': {description: Unauthorized}
+=======
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
+>>>>>>> origin/main
         '404': {description: Не найдена}
     put:
       summary: Изменить запись
@@ -164,12 +203,20 @@ paths:
             schema: {$ref: '#/components/schemas/Record'}
       responses:
         '204': {description: Обновлено}
+<<<<<<< HEAD
         '401': {description: Unauthorized}
+=======
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
+>>>>>>> origin/main
     delete:
       summary: Удалить запись
       responses:
         '204': {description: Удалено}
+<<<<<<< HEAD
         '401': {description: Unauthorized}
+=======
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
+>>>>>>> origin/main
   /api/import-jobs/{id}/quality:
     get:
       summary: Сводка качества данных
@@ -180,6 +227,7 @@ paths:
           schema: {type: integer}
       responses:
         '200': {description: Статистика качества}
+<<<<<<< HEAD
         '401': {description: Unauthorized}
 components:
   securitySchemes:
@@ -187,6 +235,11 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+=======
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
+components:
+  securitySchemes:
+>>>>>>> origin/main
     ApiKeyAuth:
       type: apiKey
       in: header

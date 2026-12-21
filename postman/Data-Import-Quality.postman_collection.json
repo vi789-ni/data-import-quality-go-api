@@ -1,0 +1,146 @@
+{
+  "info": {
+    "name": "Data Import & Quality API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "jobId",
+      "value": "1"
+    },
+    {
+      "key": "recordId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Import sample batch",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"file_name\": \"customers.csv\",\n  \"records\": [\n    {\n      \"external_id\": \"C001\",\n      \"customer_name\": \"Aruzhan\",\n      \"email\": \"aruzhan@example.com\",\n      \"amount\": 1500\n    },\n    {\n      \"external_id\": \"C002\",\n      \"customer_name\": \"\",\n      \"email\": \"wrong-email\",\n      \"amount\": -20\n    },\n    {\n      \"external_id\": \"C003\",\n      \"customer_name\": \"Dias\",\n      \"email\": \"dias@example.com\",\n      \"amount\": 2500\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/import"
+      }
+    },
+    {
+      "name": "List jobs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/import-jobs"
+      }
+    },
+    {
+      "name": "Get job",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/import-jobs/{{jobId}}"
+      }
+    },
+    {
+      "name": "Update job",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"file_name\": \"customers-updated.csv\",\n  \"status\": \"completed\"\n}"
+        },
+        "url": "{{baseUrl}}/api/import-jobs/{{jobId}}"
+      }
+    },
+    {
+      "name": "List records",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/import-jobs/{{jobId}}/records"
+      }
+    },
+    {
+      "name": "Quality summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/import-jobs/{{jobId}}/quality"
+      }
+    },
+    {
+      "name": "Get record",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/records/{{recordId}}"
+      }
+    },
+    {
+      "name": "Update record",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"external_id\": \"C001\",\n  \"customer_name\": \"Aruzhan Updated\",\n  \"email\": \"aruzhan@example.com\",\n  \"amount\": 1600\n}"
+        },
+        "url": "{{baseUrl}}/api/records/{{recordId}}"
+      }
+    },
+    {
+      "name": "Delete record",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/records/{{recordId}}"
+      }
+    },
+    {
+      "name": "Delete job",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/import-jobs/{{jobId}}"
+      }
+    },
+    {
+      "name": "Bad import (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"file_name\": \"bad.csv\",\n  \"records\": [\n    {\n      \"external_id\": \"\",\n      \"customer_name\": \"\",\n      \"email\": \"bad\",\n      \"amount\": -1\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/import"
+      }
+    }
+  ]
+}

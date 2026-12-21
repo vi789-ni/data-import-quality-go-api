@@ -1,0 +1,144 @@
+openapi: 3.0.3
+info:
+  title: Data Import & Quality API
+  version: 1.0.0
+  description: API для приёма данных и контроля качества записей.
+servers:
+  - url: http://localhost:8080
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200': {description: Service is available}
+  /api/import:
+    post:
+      summary: Массовый импорт и проверка качества
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [file_name, records]
+              properties:
+                file_name: {type: string}
+                records:
+                  type: array
+                  maxItems: 1000
+                  items: {$ref: '#/components/schemas/Record'}
+      responses:
+        '201': {description: Импорт обработан}
+        '400': {description: Ошибка входных данных}
+  /api/import-jobs:
+    get:
+      summary: Список заданий
+      responses:
+        '200': {description: Список}
+    post:
+      summary: Создать задание
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [file_name]
+              properties:
+                file_name: {type: string}
+      responses:
+        '201': {description: Создано}
+  /api/import-jobs/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: {type: integer}
+    get:
+      summary: Получить задание
+      responses:
+        '200': {description: Задание}
+        '404': {description: Не найдено}
+    put:
+      summary: Изменить задание
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [file_name, status]
+              properties:
+                file_name: {type: string}
+                status: {type: string, enum: [pending, processing, completed, failed]}
+      responses:
+        '204': {description: Обновлено}
+        '400': {description: Ошибка валидации}
+    delete:
+      summary: Удалить задание и связанные записи
+      responses:
+        '204': {description: Удалено}
+  /api/import-jobs/{id}/records:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: {type: integer}
+    get:
+      summary: Записи задания
+      responses:
+        '200': {description: Список записей}
+    post:
+      summary: Добавить корректную запись
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Record'}
+      responses:
+        '201': {description: Создано}
+        '400': {description: Ошибка валидации}
+  /api/records/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: {type: integer}
+    get:
+      summary: Получить запись
+      responses:
+        '200': {description: Запись}
+        '404': {description: Не найдена}
+    put:
+      summary: Изменить запись
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Record'}
+      responses:
+        '204': {description: Обновлено}
+    delete:
+      summary: Удалить запись
+      responses:
+        '204': {description: Удалено}
+  /api/import-jobs/{id}/quality:
+    get:
+      summary: Сводка качества данных
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {type: integer}
+      responses:
+        '200': {description: Статистика качества}
+components:
+  schemas:
+    Record:
+      type: object
+      required: [external_id, customer_name, email, amount]
+      properties:
+        external_id: {type: string}
+        customer_name: {type: string}
+        email: {type: string, format: email}
+        amount: {type: number, minimum: 0.01}

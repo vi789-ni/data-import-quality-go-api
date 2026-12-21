@@ -1,5 +1,5 @@
 # Data Import & Quality — Go REST API
-Check that /api/* returns 401 without a token or with a wrong one; add a test
+
 
 Учебный backend-сервис для приёма данных и контроля их качества.
 

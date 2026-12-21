@@ -5,10 +5,13 @@ info:
   description: API для приёма данных и контроля качества записей.
 servers:
   - url: http://localhost:8080
+security:
+  - ApiKeyAuth: []
 paths:
   /health:
     get:
       summary: Health check
+      security: []
       responses:
         '200': {description: Service is available}
   /api/import:
@@ -30,11 +33,13 @@ paths:
       responses:
         '201': {description: Импорт обработан}
         '400': {description: Ошибка входных данных}
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
   /api/import-jobs:
     get:
       summary: Список заданий
       responses:
         '200': {description: Список}
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
     post:
       summary: Создать задание
       requestBody:
@@ -48,6 +53,7 @@ paths:
                 file_name: {type: string}
       responses:
         '201': {description: Создано}
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
   /api/import-jobs/{id}:
     parameters:
       - in: path
@@ -58,6 +64,7 @@ paths:
       summary: Получить задание
       responses:
         '200': {description: Задание}
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
         '404': {description: Не найдено}
     put:
       summary: Изменить задание
@@ -74,10 +81,12 @@ paths:
       responses:
         '204': {description: Обновлено}
         '400': {description: Ошибка валидации}
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
     delete:
       summary: Удалить задание и связанные записи
       responses:
         '204': {description: Удалено}
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
   /api/import-jobs/{id}/records:
     parameters:
       - in: path
@@ -88,6 +97,7 @@ paths:
       summary: Записи задания
       responses:
         '200': {description: Список записей}
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
     post:
       summary: Добавить корректную запись
       requestBody:
@@ -98,6 +108,7 @@ paths:
       responses:
         '201': {description: Создано}
         '400': {description: Ошибка валидации}
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
   /api/records/{id}:
     parameters:
       - in: path
@@ -108,6 +119,7 @@ paths:
       summary: Получить запись
       responses:
         '200': {description: Запись}
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
         '404': {description: Не найдена}
     put:
       summary: Изменить запись
@@ -118,10 +130,12 @@ paths:
             schema: {$ref: '#/components/schemas/Record'}
       responses:
         '204': {description: Обновлено}
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
     delete:
       summary: Удалить запись
       responses:
         '204': {description: Удалено}
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
   /api/import-jobs/{id}/quality:
     get:
       summary: Сводка качества данных
@@ -132,7 +146,13 @@ paths:
           schema: {type: integer}
       responses:
         '200': {description: Статистика качества}
+        '401': {description: Unauthorized — missing or invalid X-API-Key}
 components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
   schemas:
     Record:
       type: object
